@@ -1,0 +1,21 @@
+cff-version: 1.2.0
+message: "If you use this work, cite it as below."
+title: "dormouse-quant: ternary against FP4 at equal file size"
+type: software
+authors:
+  - family-names: Dernovski
+    given-names: Arseniy
+repository-code: "https://github.com/dormouse-ai/dormouse-quant"
+url: "https://github.com/dormouse-ai/dormouse-quant"
+license: Apache-2.0
+version: 0.1.0
+date-released: 2026-12-05
+abstract: >-
+  At an equal 32 MB file size, dense ternary reaches 1.3423 BPB against 1.4648 for
+  FP4 with fewer parameters. Per weight FP4 is 13 dB more accurate; the equal-file
+  comparison favors the parameter count that two bits buy at this scale.
+keywords:
+  - ternary
+  - FP4
+  - quantization
+  - scaling laws

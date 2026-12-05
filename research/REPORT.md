@@ -18,7 +18,8 @@ Two arms, from scratch, same corpus, same token budget, equal file size to withi
 ## Result
 
 BPB 1.7689 / 1.4702 / 1.3423 at 2599 / 5199 / 5999 steps for ternary against 1.9728 /
-1.6013 / 1.4648 for FP4. The gap is stable at about 0.12 BPB.
+1.6013 / 1.4648 for FP4. The gap narrows from 0.2039 BPB at the first checkpoint to 0.1225 at
+the last.
 
 ## Known confound
 
@@ -39,3 +40,16 @@ more than the per-weight precision that 4 bits buys, at 100M parameters.
 - A larger model, where per-weight precision matters more than count.
 - A task where precision matters more than coverage (long arithmetic, exact copying).
 - Removing the activation-quantisation confound above.
+
+## Prior art
+
+Ternary and low-bit formats have a long literature. BitNet (Wang et al., 2023,
+arXiv:2310.11453) and BitNet b1.58 (Ma et al., 2024, arXiv:2402.17764) establish ternary
+training; the precision scaling laws of Kumar et al. (2024, arXiv:2411.04330) frame the
+bits-per-parameter trade; the MXFP4 format is specified by Rouhani et al. (2023,
+arXiv:2310.10537). This report measures one equal-file comparison, not a new format.
+
+## Reproduction
+
+The two configs are in the training repository and are not part of this release. 6000 steps
+each, context 8192, batch 1.

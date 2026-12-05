@@ -10,7 +10,7 @@
 \usepackage{caption}
 \captionsetup{font=small,labelfont=bf}
 
-\title{\bf Two Bits with Twice the Weights\\[2pt]
+\title{\bf Two Bits with More Weights\\[2pt]
 \large Ternary against FP4 at Equal File Size}
 \author{Arseniy Dernovski}
 \date{5 December 2026}
@@ -20,12 +20,13 @@
 
 \begin{abstract}
 The usual comparison between low-bit formats is at equal \emph{parameter count}, where four
-bits beat two comfortably. The product constraint is different: a fixed file size. At 32 MB a
-2-bit format buys twice the parameters of a 4-bit one. Training both from scratch on the same
-data for the same number of steps, the ternary arm (106.5M parameters, 32.3 MB) reaches a
-held-out BPB of 1.3423 against 1.4648 for the FP4 arm (70.0M parameters, 32.1 MB), a stable
-gap of about 0.12 BPB. Per weight FP4 is 13 dB more accurate; the parameter count outweighs
-that gap at this scale. We record the confound that the FP4 arm also used 4-bit activations.
+bits beat two comfortably. The product constraint is different: a fixed file size. At 32 MB the ternary arm holds
+106.5M parameters where the FP4 arm holds 70.0M. Training both from scratch on the same
+data for the same number of steps, the ternary arm reaches a
+held-out BPB of 1.3423 against 1.4648 for the FP4 arm, a gap that narrows from 0.204 at
+2599 steps to 0.122 at 5999. Per weight FP4 is 13 dB more accurate; the parameter count
+outweighs that gap at this scale. We record the confound that the FP4 arm also used 4-bit
+activations.
 \end{abstract}
 
 \section{Protocol}
@@ -65,7 +66,7 @@ steps & ternary & FP4 & gap \\
 5999 & \textbf{1.3423} & 1.4648 & 0.1225 \\
 \bottomrule
 \end{tabular}
-\caption{Held-out BPB at equal tokens. The gap is stable and slightly narrowing.}
+\caption{Held-out BPB at equal tokens. The gap narrows as both arms train.}
 \end{table}
 
 \section{Per-weight accuracy, for contrast}
@@ -93,14 +94,14 @@ precision at 100M parameters.}
 \section{Confound and scope}
 
 The FP4 arm also ran 4-bit activations with Hadamard rotation, which the ternary arm did not.
-A follow-up with activations at 8 bits would separate weight precision from activation
-quantisation; until it runs, the claim is about this configuration, not about FP4 in general.
-The result is also a statement about 32 MB and about 100M parameters; at a larger scale
+A follow-up without activation quantisation (\texttt{hbit\_bits=0}) would separate weight
+precision from activation quantisation; until it runs, the claim is about this configuration,
+not about FP4 in general.The result is also a statement about 32 MB and about 100M parameters; at a larger scale
 per-weight precision is expected to matter more.
 
 \section{Reproduction}
 
-\texttt{configs/train_tsct_dense.toml} and \texttt{configs/train_fp4_rank256.toml} in the
-training repository, 6000 steps each.
+\texttt{configs/train\_tsct\_dense.toml} and \texttt{configs/train\_fp4\_rank256.toml} in the
+training repository (not part of this release), 6000 steps each.
 
 \end{document}

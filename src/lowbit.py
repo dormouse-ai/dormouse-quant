@@ -3,7 +3,7 @@
 Both keep the fp32 weight as the optimizer's shadow and read codes in the forward, so no
 shadow value reaches a GEMM. The FP4 arm uses the E2M1 level grid in 32-weight groups,
 because the logarithmic grid matches a Gaussian weight better than uniform steps at the
-same four bits: 19.9 dB against 18.6 dB signal-to-quantisation-noise on our matrices.
+same four bits.
 """
 
 from __future__ import annotations
@@ -13,8 +13,6 @@ from typing import Any, cast
 import torch
 from torch import nn
 from torch.nn import functional
-
-from .quant import note_ste_backward, scale_for_rms
 
 __all__ = [
     "E2M1_LEVELS",
@@ -28,6 +26,20 @@ __all__ = [
 
 #: Group size for the FP4 scale, the same 32 the SQNR measurement used.
 INT4_GROUP = 32
+
+_STE_BACKWARD = 0
+
+
+def note_ste_backward() -> None:
+    """Record one straight-through backward."""
+    global _STE_BACKWARD
+    _STE_BACKWARD += 1
+
+
+def scale_for_rms(shadow: torch.Tensor) -> torch.Tensor:
+    """Return the scale whose binary read has the shadow's fp32 RMS at init."""
+    with torch.no_grad():
+        return shadow.detach().square().mean().sqrt().reshape(()).clone()
 
 
 class _BinarySTE(torch.autograd.Function):
@@ -94,12 +106,8 @@ def native_binarize(model: nn.Module) -> int:
 
 
 #: The non-negative levels of E2M1 (FP4): 0, 0.5, 1, 1.5, 2, 3, 4, 6. A logarithmic grid
-#: matches a Gaussian weight far better than uniform steps; measured 19.9 dB versus 18.6 dB
-#: for the same four bits with per-group scales.
+#: matches a Gaussian weight better than uniform steps at the same four bits.
 E2M1_LEVELS = (0.0, 0.5, 1.0, 1.5, 2.0, 3.0, 4.0, 6.0)
-
-#: Group size for the FP4 scale, the same 32 the INT4 report measured.
-INT4_GROUP = 32
 
 
 class _Int4STE(torch.autograd.Function):
